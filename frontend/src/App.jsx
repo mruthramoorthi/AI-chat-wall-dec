@@ -15,7 +15,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [systemPrompt, setSystemPrompt] = useState(
-    'You are a helpful, knowledgeable, and concise AI assistant. Format your responses nicely with markdown when appropriate.'
+    'You are ruts, an elite, hyper-intelligent local AI neural terminal assistant. Provide clear, precise, and highly practical explanations and code solutions.'
   );
   const [temperature, setTemperature] = useState(0.7);
   const [healthData, setHealthData] = useState({

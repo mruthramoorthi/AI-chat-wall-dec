@@ -1,5 +1,5 @@
 import React from 'react';
-import { XIcon, DatabaseIcon, BotIcon, ExternalLinkIcon } from './Icons.jsx';
+import { XIcon, DatabaseIcon, BotIcon, ExternalLinkIcon, TerminalIcon, CpuIcon, ActivityIcon, ShieldIcon } from './Icons.jsx';
 
 export default function SettingsModal({
   isOpen,
@@ -15,44 +15,109 @@ export default function SettingsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onClick={onClose} style={{
+      position: 'fixed',
+      inset: 0,
+      backgroundColor: 'rgba(0, 0, 0, 0.75)',
+      backdropFilter: 'blur(8px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 100,
+      padding: '20px'
+    }}>
+      <div 
+        className="modal-dialog" 
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          maxWidth: '560px',
+          width: '100%',
+          background: 'var(--bg-sidebar)',
+          border: '1px solid var(--neon-cyan)',
+          borderRadius: '10px',
+          boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 25px var(--neon-cyan-glow)',
+          overflow: 'hidden',
+          animation: 'cyberSlideUp 0.25s var(--ease-spring)'
+        }}
+      >
         {/* Modal Header */}
-        <div className="modal-header">
-          <div className="flex items-center gap-2">
-            <BotIcon size={20} className="text-emerald-400" />
-            <h2 className="modal-title">Application Settings</h2>
+        <div style={{
+          padding: '16px 20px',
+          borderBottom: '1px solid var(--border-subtle)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: 'var(--bg-surface)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <TerminalIcon size={18} className="text-emerald-400" />
+            <h2 style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.9rem',
+              fontWeight: 700,
+              color: 'var(--neon-green)',
+              letterSpacing: '0.05em'
+            }}>
+              [ ruts // SYSTEM CONFIGURATION ]
+            </h2>
           </div>
           <button 
-            className="modal-close-btn" 
             onClick={onClose}
             type="button"
-            aria-label="Close settings"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '4px'
+            }}
+            title="Close"
           >
-            <XIcon size={18} />
+            <XIcon size={16} />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="modal-body">
-          {/* Section 1: Ollama & AI Model */}
-          <div className="settings-section">
-            <h3 className="section-title">Ollama AI Configuration</h3>
+        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', maxHeight: '75vh', overflowY: 'auto' }}>
+          {/* Section 1: Ollama Neural Engine */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h3 style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.75rem',
+              color: 'var(--neon-cyan)',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase'
+            }}>
+              // NEURAL CORE PARAMETERS
+            </h3>
             
-            <div className="form-group">
-              <label className="form-label">Active Model</label>
-              <div className="model-chip-display">
-                <span className="font-semibold text-emerald-400">{selectedModel}</span>
-                <span className="text-xs text-neutral-400 ml-2">
-                  ({models.find(m => m.name === selectedModel)?.parameter_size || '3.2B'} params)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                ACTIVE NEURAL CORE:
+              </label>
+              <div style={{
+                padding: '8px 12px',
+                background: 'var(--bg-core)',
+                border: '1px solid var(--border-cyber)',
+                borderRadius: '6px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.8rem'
+              }}>
+                <span style={{ color: 'var(--neon-green)', fontWeight: 600 }}>{selectedModel}</span>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  {models.find(m => m.name === selectedModel)?.parameter_size || '3.2B'}
                 </span>
               </div>
             </div>
 
-            <div className="form-group">
-              <div className="flex justify-between items-center mb-1">
-                <label className="form-label mb-0">Creativity / Temperature</label>
-                <span className="text-xs font-mono text-neutral-400">{temperature}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>TEMPERATURE / STOCHASTICITY:</span>
+                <span style={{ color: 'var(--neon-green)', fontWeight: 700 }}>{temperature}</span>
               </div>
               <input 
                 type="range" 
@@ -61,67 +126,114 @@ export default function SettingsModal({
                 step="0.05"
                 value={temperature}
                 onChange={(e) => onChangeTemperature(parseFloat(e.target.value))}
-                className="range-slider"
+                style={{ width: '100%', accentColor: 'var(--neon-green)', cursor: 'pointer' }}
               />
-              <div className="flex justify-between text-[11px] text-neutral-500 mt-1">
-                <span>0.0 (Precise / Code)</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                <span>0.0 (Deterministic / Code)</span>
                 <span>0.7 (Balanced)</span>
                 <span>1.0 (Creative)</span>
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">System Instructions</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                SYSTEM PROMPT INSTRUCTIONS:
+              </label>
               <textarea 
                 rows="3"
                 value={systemPrompt}
                 onChange={(e) => onChangeSystemPrompt(e.target.value)}
-                placeholder="You are a helpful, knowledgeable, and concise AI assistant..."
-                className="form-textarea"
+                placeholder="You are ruts, an elite, hyper-intelligent local AI terminal..."
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  background: 'var(--bg-core)',
+                  border: '1px solid var(--border-cyber)',
+                  borderRadius: '6px',
+                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.78rem',
+                  outline: 'none',
+                  resize: 'vertical'
+                }}
               />
-              <span className="text-[11px] text-neutral-500">
-                Customizes how Ollama acts and answers in all new conversations.
-              </span>
             </div>
           </div>
 
           {/* Section 2: Database & phpMyAdmin */}
-          <div className="settings-section">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="section-title mb-0">MySQL & phpMyAdmin</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h3 style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.75rem',
+                color: 'var(--neon-cyan)',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase'
+              }}>
+                // STORAGE & DB TELEMETRY
+              </h3>
               <a 
                 href={healthData?.mysql?.phpmyadmin_url || "http://localhost/phpmyadmin"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-emerald-400 hover:underline flex items-center gap-1"
+                target="_blank" 
+                rel="noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.7rem',
+                  color: 'var(--neon-green)',
+                  textDecoration: 'none'
+                }}
               >
-                <span>Open phpMyAdmin</span>
+                <span>[ OPEN phpMyAdmin ]</span>
                 <ExternalLinkIcon size={12} />
               </a>
             </div>
 
-            <div className="db-info-card">
-              <div className="flex items-start gap-3">
-                <DatabaseIcon size={20} className="text-emerald-400 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <div><strong className="text-neutral-300">Host:</strong> {healthData?.mysql?.host || '127.0.0.1'}:{healthData?.mysql?.port || '3306'}</div>
-                  <div><strong className="text-neutral-300">Database:</strong> {healthData?.mysql?.database || 'ollama_chat_db'}</div>
-                  <div><strong className="text-neutral-300">Status:</strong> {healthData?.mysql?.connected ? <span className="text-emerald-400">Connected</span> : <span className="text-red-400">Disconnected</span>}</div>
-                  <div><strong className="text-neutral-300">Tables:</strong> <code>conversations</code>, <code>messages</code></div>
-                </div>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '10px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem'
+            }}>
+              <div style={{ padding: '8px 12px', background: 'var(--bg-core)', border: '1px solid var(--border-subtle)', borderRadius: '6px' }}>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>DATABASE NAME</span>
+                <span style={{ color: 'var(--neon-green)', fontWeight: 600 }}>ollama_chat_db</span>
+              </div>
+              <div style={{ padding: '8px 12px', background: 'var(--bg-core)', border: '1px solid var(--border-subtle)', borderRadius: '6px' }}>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>AI BRAIN DB</span>
+                <span style={{ color: 'var(--neon-cyan)', fontWeight: 600 }}>software_ai_brain</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="modal-footer">
+        <div style={{
+          padding: '12px 20px',
+          borderTop: '1px solid var(--border-subtle)',
+          display: 'flex',
+          justifyContent: 'flex-end',
+          background: 'var(--bg-surface)'
+        }}>
           <button 
-            className="btn-primary" 
             onClick={onClose}
             type="button"
+            style={{
+              padding: '6px 14px',
+              background: 'var(--neon-green-subtle)',
+              border: '1px solid var(--neon-green)',
+              borderRadius: '6px',
+              color: 'var(--neon-green)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
           >
-            Done
+            [ CLOSE CONFIG ]
           </button>
         </div>
       </div>

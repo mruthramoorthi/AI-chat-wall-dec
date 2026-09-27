@@ -11,20 +11,22 @@ import {
   SettingsIcon, 
   MoonIcon, 
   SunIcon, 
-  ExternalLinkIcon 
+  TerminalIcon,
+  ActivityIcon,
+  ZapIcon
 } from './Icons.jsx';
 
 function formatChatDateGroup(dateStr) {
-  if (!dateStr) return 'Earlier';
+  if (!dateStr) return 'ARCHIVES';
   const d = new Date(dateStr);
   const now = new Date();
   const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return 'Today';
-  if (diffDays === 1) return 'Yesterday';
-  if (diffDays < 7) return 'Previous 7 Days';
-  if (diffDays < 30) return 'Previous 30 Days';
-  return 'Older';
+  if (diffDays === 0) return 'TODAY';
+  if (diffDays === 1) return 'YESTERDAY';
+  if (diffDays < 7) return 'PAST 7 DAYS';
+  if (diffDays < 30) return 'PAST 30 DAYS';
+  return 'ARCHIVES';
 }
 
 export default function Sidebar({
@@ -49,7 +51,7 @@ export default function Sidebar({
 
   const safeConversations = Array.isArray(conversations) ? conversations : [];
   const filteredConversations = safeConversations.filter(c => 
-    (c?.title || 'New Chat').toLowerCase().includes(search.toLowerCase())
+    (c?.title || 'New Session').toLowerCase().includes(search.toLowerCase())
   );
 
   // Group by date
@@ -63,7 +65,7 @@ export default function Sidebar({
   const handleStartRename = (e, c) => {
     e.stopPropagation();
     setEditingId(c.id);
-    setEditTitle(c.title || 'New Chat');
+    setEditTitle(c.title || 'New Session');
   };
 
   const handleSaveRename = (e, id) => {
@@ -101,37 +103,52 @@ export default function Sidebar({
       )}
 
       <aside className={`sidebar ${isOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-        {/* Top Header & New Chat */}
+        {/* Top Brand Header */}
         <div className="sidebar-header">
+          <div className="ruts-brand-wrapper">
+            <div className="ruts-logo-container" onClick={onNewChat} title="ruts - Cyber Terminal">
+              <div className="ruts-logo-icon">
+                <TerminalIcon size={18} />
+              </div>
+              <div className="ruts-brand-text">
+                <span className="ruts-brand-title">
+                  ruts<span className="cursor-blink">_</span>
+                </span>
+                <span className="ruts-brand-tag">v2.4 // CYBER_CORE</span>
+              </div>
+            </div>
+
+            {/* Mobile close button */}
+            <button 
+              className="navbar-toggle-btn sm:hidden"
+              onClick={onClose}
+              aria-label="Close sidebar"
+              type="button"
+            >
+              <XIcon size={16} />
+            </button>
+          </div>
+
+          {/* New Session Button */}
           <button 
             className="new-chat-btn"
             onClick={onNewChat}
             type="button"
           >
             <div className="flex items-center gap-2">
-              <PlusIcon size={18} />
-              <span className="font-medium text-sm">New chat</span>
+              <PlusIcon size={16} />
+              <span>[ + NEW SESSION ]</span>
             </div>
-            <span className="new-chat-badge">Ctrl + K</span>
-          </button>
-
-          {/* Close for mobile view */}
-          <button 
-            className="mobile-close-btn"
-            onClick={onClose}
-            aria-label="Close sidebar"
-            type="button"
-          >
-            <XIcon size={18} />
+            <span className="new-chat-badge">CTRL+K</span>
           </button>
         </div>
 
-        {/* Search Input */}
+        {/* Terminal Filter Search Input */}
         <div className="sidebar-search">
-          <SearchIcon size={14} className="search-icon" />
+          <SearchIcon size={13} className="search-icon" />
           <input 
             type="text" 
-            placeholder="Search conversations..." 
+            placeholder="[ _ FILTER SESSIONS ]" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="sidebar-search-input"
@@ -147,17 +164,17 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Conversation List */}
+        {/* Conversation Sessions List */}
         <div className="sidebar-list">
           {conversations.length === 0 ? (
-            <div className="sidebar-empty">
-              <MessageSquareIcon size={24} className="opacity-40 mb-2" />
-              <p className="text-xs text-neutral-400">No chat history yet</p>
-              <p className="text-xs text-neutral-500 mt-1">Start a conversation below</p>
+            <div className="p-6 text-center text-xs opacity-50 font-mono">
+              <TerminalIcon size={24} className="mx-auto mb-2 opacity-40 text-emerald-400" />
+              <p>[ NO SESSIONS RECORDED ]</p>
+              <p className="mt-1 text-[10px]">Execute first prompt below</p>
             </div>
           ) : Object.keys(groups).length === 0 ? (
-            <div className="sidebar-empty">
-              <p className="text-xs text-neutral-400">No matching chats found</p>
+            <div className="p-4 text-center text-xs opacity-50 font-mono">
+              <p>[ NO MATCHES FOUND ]</p>
             </div>
           ) : (
             Object.entries(groups).map(([groupTitle, chats]) => (
@@ -174,7 +191,7 @@ export default function Sidebar({
                       className={`conversation-item ${isActive ? 'active' : ''}`}
                       onClick={() => !isEditing && onSelectConversation(chat.id)}
                     >
-                      <MessageSquareIcon size={15} className="chat-icon shrink-0" />
+                      <span className="chat-icon shrink-0 text-xs">›</span>
 
                       {isEditing ? (
                         <div className="chat-edit-form" onClick={(e) => e.stopPropagation()}>
@@ -195,7 +212,7 @@ export default function Sidebar({
                             type="button"
                             title="Save"
                           >
-                            <CheckIcon size={14} />
+                            <CheckIcon size={13} />
                           </button>
                           <button 
                             onClick={handleCancelRename} 
@@ -203,13 +220,13 @@ export default function Sidebar({
                             type="button"
                             title="Cancel"
                           >
-                            <XIcon size={14} />
+                            <XIcon size={13} />
                           </button>
                         </div>
                       ) : (
                         <>
                           <span className="chat-title" title={chat.title}>
-                            {chat.title || 'New Chat'}
+                            {chat.title || 'New Session'}
                           </span>
 
                           <div className="chat-actions">
@@ -219,13 +236,13 @@ export default function Sidebar({
                                   onClick={(e) => handleDelete(e, chat.id)} 
                                   className="delete-confirm-btn"
                                   type="button"
-                                  title="Confirm Delete"
+                                  title="Confirm Purge"
                                 >
-                                  Delete?
+                                  PURGE
                                 </button>
                                 <button 
                                   onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(null); }} 
-                                  className="delete-cancel-btn"
+                                  className="edit-action-btn cancel"
                                   type="button"
                                   title="Cancel"
                                 >
@@ -237,18 +254,18 @@ export default function Sidebar({
                                 <button 
                                   className="chat-action-btn"
                                   onClick={(e) => handleStartRename(e, chat)}
-                                  title="Rename chat"
+                                  title="Rename session"
                                   type="button"
                                 >
-                                  <EditIcon size={13} />
+                                  <EditIcon size={12} />
                                 </button>
                                 <button 
-                                  className="chat-action-btn hover:text-red-400"
+                                  className="chat-action-btn delete-hover"
                                   onClick={(e) => handleDelete(e, chat.id)}
-                                  title="Delete chat"
+                                  title="Purge session"
                                   type="button"
                                 >
-                                  <TrashIcon size={13} />
+                                  <TrashIcon size={12} />
                                 </button>
                               </>
                             )}
@@ -263,46 +280,43 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Sidebar Footer */}
+        {/* Sidebar Footer HUD */}
         <div className="sidebar-footer">
-          {/* Ollama Connection Indicator */}
-          <div className="ollama-status-card">
-            <div className="ollama-card-header">
-              <div className="ollama-status-label">
+          {/* Cyber HUD Card */}
+          <div className="ruts-hud-card">
+            <div className="ruts-hud-header">
+              <div className="ruts-hud-status">
                 <span className={`status-dot ${ollamaStatus?.connected ? 'online' : 'offline'}`} />
-                <span>
-                  {ollamaStatus?.connected ? 'Ollama Online' : 'Ollama Online'}
-                </span>
+                <span>{ollamaStatus?.connected ? 'NEURAL CORE ACTIVE' : 'CORE OFFLINE'}</span>
               </div>
-              <span className="ollama-port-badge">
-                11434
-              </span>
+              <span className="text-[10px] text-emerald-400 font-bold">:11434</span>
             </div>
-            <div className="ollama-model-name">
-              {ollamaStatus?.available_models?.[0] || 'llama3.2:latest'}
+            <div className="ruts-hud-meta">
+              <span>{ollamaStatus?.available_models?.[0] || 'llama3.2:1b'}</span>
+              <span>127.0.0.1</span>
             </div>
           </div>
 
-          {/* Controls: Settings & Dark Mode */}
+          {/* Action buttons: Settings & Theme */}
           <div className="footer-controls">
             <button 
-              className="footer-icon-btn" 
+              className="footer-btn" 
               onClick={onOpenSettings}
-              title="Settings"
+              title="Configure neural parameters"
               type="button"
             >
-              <SettingsIcon size={16} />
-              <span className="text-xs">Settings</span>
+              <SettingsIcon size={14} />
+              <span>[ CONFIG ]</span>
             </button>
 
             <button 
-              className="footer-icon-btn" 
+              className="footer-btn" 
               onClick={onToggleTheme}
-              title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={isDarkMode ? "Switch to Cyber Lab Light Mode" : "Switch to Cyber Obsidian Dark Mode"}
               type="button"
             >
-              {isDarkMode ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-              <span className="text-xs">{isDarkMode ? "Light" : "Dark"}</span>
+              {isDarkMode ? <SunIcon size={14} /> : <MoonIcon size={14} />}
+              <span>{isDarkMode ? '[ LIGHT ]' : '[ DARK ]'}</span>
             </button>
           </div>
         </div>

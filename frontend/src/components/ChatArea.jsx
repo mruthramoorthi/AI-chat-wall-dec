@@ -11,30 +11,40 @@ import {
   ChevronDownIcon, 
   SparklesIcon,
   PaperclipIcon,
-  FileTextIcon
+  FileTextIcon,
+  TerminalIcon,
+  ActivityIcon,
+  CpuIcon,
+  ShieldIcon,
+  ZapIcon,
+  ExternalLinkIcon
 } from './Icons.jsx';
 import MarkdownRenderer from './MarkdownRenderer.jsx';
 
-const SUGGESTIONS = [
+const HACKER_SUGGESTIONS = [
   {
-    title: "Analyze & summarize text",
-    desc: "Extract key takeaways, insights or action items",
-    prompt: "Summarize the key takeaways and actionable insights from the following text or uploaded file."
+    tag: "[01]",
+    title: "CODE_AUDIT & SECURITY",
+    desc: "Scan scripts for vulnerabilities, logic leaks, and optimization",
+    prompt: "Perform a deep security and performance audit on the following code. Identify vulnerabilities, edge cases, and provide an optimized revision."
   },
   {
-    title: "Write & debug code",
-    desc: "Python, JavaScript, SQL, Bash and more",
-    prompt: "Write a clean Python function with error handling and typing to parse and validate JSON data."
+    tag: "[02]",
+    title: "SYSTEM_ARCHITECTURE",
+    desc: "Design resilient relational schemas & high-throughput APIs",
+    prompt: "Architect a production-grade database schema and asynchronous API structure for a high-concurrency event-driven service."
   },
   {
-    title: "Explain a concept",
-    desc: "Break down complex topics simply",
-    prompt: "Explain how Large Language Models and attention mechanisms work in simple, intuitive terms."
+    tag: "[03]",
+    title: "REVERSE_ENGINEERING",
+    desc: "Deconstruct deep algorithms, token mechanics & memory flows",
+    prompt: "Explain how transformer self-attention mechanisms and KV caching operate under the hood in intuitive technical detail."
   },
   {
-    title: "Brainstorm ideas",
-    desc: "Creative solutions & project features",
-    prompt: "Brainstorm 5 innovative, practical feature ideas for an AI-powered productivity tool."
+    tag: "[04]",
+    title: "AUTOMATION_SCRIPTING",
+    desc: "Generate bulletproof Python / Bash shell automation routines",
+    prompt: "Write a bulletproof, idempotent Bash automation script with robust error-handling, logging, and color-coded status outputs."
   }
 ];
 
@@ -70,21 +80,21 @@ export default function ChatArea({
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // Auto-resize textarea based on input
+  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       const scrollH = textareaRef.current.scrollHeight;
-      textareaRef.current.style.height = Math.min(scrollH, 200) + 'px';
+      textareaRef.current.style.height = Math.min(scrollH, 180) + 'px';
     }
   }, [input]);
 
-  // Scroll to bottom on new messages or stream chunks
+  // Scroll to bottom on updates
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: isStreaming ? 'auto' : 'smooth' });
   }, [messages, currentStreamContent, isStreaming]);
 
-  // Focus textarea on conversation change
+  // Focus textarea on conversation switch
   useEffect(() => {
     textareaRef.current?.focus();
   }, [currentConversation]);
@@ -178,50 +188,64 @@ export default function ChatArea({
   const handleSubmit = () => {
     const text = input.trim();
     if ((!text && attachedFiles.length === 0) || isStreaming) return;
-    const filesToSend = [...attachedFiles];
+
+    onSendMessage(text, attachedFiles);
     setInput('');
     setAttachedFiles([]);
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
-    onSendMessage(text, filesToSend);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
   };
 
-  const handleCopyMessage = (id, text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedMsgId(id);
-    setTimeout(() => setCopiedMsgId(null), 2000);
+  const handleSelectSuggestion = (promptText) => {
+    onSendMessage(promptText, []);
   };
 
-  const handleSelectSuggestion = (prompt) => {
-    if (isStreaming) return;
-    onSendMessage(prompt);
+  const handleCopyMessage = async (msgId, content) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedMsgId(msgId);
+      setTimeout(() => setCopiedMsgId(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  };
+
+  const insertQuickCommand = (cmd) => {
+    if (cmd === '/clear') {
+      setInput('');
+      return;
+    }
+    setInput(prev => `${cmd} ${prev}`.trim());
+    textareaRef.current?.focus();
   };
 
   const canSubmit = (input.trim().length > 0 || attachedFiles.length > 0) && !isStreaming;
 
   return (
-    <main className="chat-main">
-      {/* Top Navbar */}
+    <main className="chat-main" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+      {/* Top Cyber HUD Navbar */}
       <header className="chat-navbar">
         <div className="flex items-center gap-3">
           <button 
             className="navbar-toggle-btn"
             onClick={onToggleSidebar}
-            title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+            title={sidebarOpen ? "Collapse navigation" : "Expand navigation"}
             type="button"
           >
-            <MenuIcon size={18} />
+            <MenuIcon size={16} />
           </button>
 
-          {/* Model Selector Dropdown */}
+          {/* Model Selector HUD Dropdown */}
           <div className="relative">
             <button 
               className="model-selector-btn"
               onClick={() => setModelDropdownOpen(!modelDropdownOpen)}
               type="button"
             >
-              <SparklesIcon size={15} className="text-emerald-400" />
-              <span className="font-semibold text-sm">{selectedModel}</span>
-              <ChevronDownIcon size={14} className="text-neutral-400" />
+              <CpuIcon size={14} className="text-emerald-400" />
+              <span className="font-semibold text-xs tracking-wider">{selectedModel}</span>
+              <ChevronDownIcon size={13} className="text-neutral-400" />
             </button>
 
             {modelDropdownOpen && (
@@ -231,7 +255,7 @@ export default function ChatArea({
                   onClick={() => setModelDropdownOpen(false)} 
                 />
                 <div className="model-dropdown-menu">
-                  <div className="dropdown-section-title">Available Ollama Models</div>
+                  <div className="dropdown-section-title">// AVAILABLE NEURAL CORES</div>
                   {models.map(m => {
                     const isVision = isVisionModel(m.name);
                     return (
@@ -246,22 +270,22 @@ export default function ChatArea({
                       >
                         <div className="flex items-center justify-between w-full">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-xs">{m.name}</span>
+                            <span className="font-mono text-xs">{m.name}</span>
                             {isVision && (
-                              <span className="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-1 py-0.2 rounded font-semibold">
-                                Vision
+                              <span className="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-1 rounded font-bold">
+                                VISION
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-neutral-400 px-1 py-0.5 rounded bg-neutral-800">
-                            {m.parameter_size || 'Local'}
+                          <span className="text-[9px] text-neutral-400 px-1 py-0.5 rounded bg-neutral-800 font-mono">
+                            {m.parameter_size || 'LOCAL'}
                           </span>
                         </div>
                       </button>
                     );
                   })}
                   {models.length === 0 && (
-                    <div className="p-3 text-xs text-neutral-400">
+                    <div className="p-3 text-xs text-neutral-400 font-mono">
                       No models found in Ollama. Run <code>ollama pull llama3.2</code> in terminal.
                     </div>
                   )}
@@ -271,15 +295,41 @@ export default function ChatArea({
           </div>
         </div>
 
-        {/* Right Info Badges */}
-        <div className="flex items-center gap-2">
-          {/* Ollama Status Badge */}
-          <div className="nav-badge ollama-badge" title="Local Ollama connection status">
-            <span className={`status-dot small ${ollamaStatus?.connected ? 'online' : 'offline'}`} />
-            <span className="text-[11px] font-medium hidden sm:inline">
-              {ollamaStatus?.connected ? 'Ollama Online' : 'Offline'}
+        {/* Right Info Telemetry Badges */}
+        <div className="nav-telemetry">
+          {/* Real-time Streaming Pulse Indicator */}
+          {isStreaming && (
+            <div className="cyber-pill streaming">
+              <ZapIcon size={12} className="animate-spin" />
+              <span>DECODING_STREAM</span>
+            </div>
+          )}
+
+          {/* Connection Status */}
+          <div className={`cyber-pill ${ollamaStatus?.connected ? 'online' : ''}`}>
+            <span className={`status-dot ${ollamaStatus?.connected ? 'online' : 'offline'}`} />
+            <span className="hidden sm:inline">
+              {ollamaStatus?.connected ? 'SYS: ONLINE' : 'SYS: DISCONNECTED'}
             </span>
           </div>
+
+          {/* Simulated Ping */}
+          <div className="cyber-pill hidden md:flex">
+            <ActivityIcon size={12} className="text-emerald-400" />
+            <span>4ms</span>
+          </div>
+
+          {/* phpMyAdmin Link */}
+          <a 
+            href="http://localhost/phpmyadmin/index.php?route=/database/structure&db=ollama_chat_db"
+            target="_blank" 
+            rel="noreferrer"
+            className="cyber-pill"
+            title="Inspect MySQL tables in phpMyAdmin"
+          >
+            <span>[ DB: phpMyAdmin ]</span>
+            <ExternalLinkIcon size={12} />
+          </a>
         </div>
       </header>
 
@@ -287,24 +337,44 @@ export default function ChatArea({
       <div className="chat-scroll-area">
         {messages.length === 0 && !isStreaming ? (
           <div className="welcome-screen">
-            <div className="welcome-logo-badge">
-              <SparklesIcon size={36} className="text-emerald-400" />
+            {/* Hacker Glyph Box */}
+            <div className="welcome-glyph-box">
+              <TerminalIcon size={34} />
             </div>
-            <h1 className="welcome-title">How can I help you today?</h1>
-            <p className="welcome-subtitle">
-              Running 100% locally with <strong>Ollama</strong> and persistent <strong>MySQL</strong> chat history. Ask questions, analyze code, or attach files to get started.
-            </p>
+
+            <div className="welcome-title-wrap">
+              <h1 className="welcome-title">
+                ruts <span className="neon-glow">// SYSTEM ONLINE</span>
+              </h1>
+              <p className="welcome-subtitle">
+                Connected to local Ollama neural runtime with persistent MySQL chat storage. Zero cloud transmission • Air-gapped privacy.
+              </p>
+            </div>
+
+            {/* Status Telemetry Ribbon */}
+            <div className="telemetry-ribbon">
+              <span>CORE: <strong className="active-tag">{selectedModel}</strong></span>
+              <span>•</span>
+              <span>DB: <strong className="active-tag">ollama_chat_db</strong></span>
+              <span>•</span>
+              <span>BRAIN: <strong className="active-tag">software_ai_brain</strong></span>
+              <span>•</span>
+              <span>ENCRYPTION: <strong className="active-tag">LOCAL_HOST</strong></span>
+            </div>
 
             {/* Quick Suggestions Cards */}
             <div className="suggestions-grid">
-              {SUGGESTIONS.map((s, idx) => (
+              {HACKER_SUGGESTIONS.map((s, idx) => (
                 <button
                   key={idx}
                   className="suggestion-card"
                   onClick={() => handleSelectSuggestion(s.prompt)}
                   type="button"
                 >
-                  <div className="suggestion-title">{s.title}</div>
+                  <div className="suggestion-title">
+                    <span className="tag">{s.tag}</span>
+                    <span>{s.title}</span>
+                  </div>
                   <div className="suggestion-desc">{s.desc}</div>
                 </button>
               ))}
@@ -319,121 +389,110 @@ export default function ChatArea({
               return (
                 <div 
                   key={msg.id || index} 
-                  className={`message-row ${isUser ? 'user-row' : 'assistant-row'}`}
+                  className={`message-row ${isUser ? 'user' : 'assistant'}`}
                 >
-                  <div className="message-wrapper">
-                    {/* Avatar */}
-                    <div className={`message-avatar ${isUser ? 'user-avatar' : 'assistant-avatar'}`}>
-                      {isUser ? <UserIcon size={17} /> : <BotIcon size={18} />}
+                  {/* Cyber Avatar */}
+                  <div className="message-avatar">
+                    {isUser ? 'OP' : 'ruts'}
+                  </div>
+
+                  {/* Message Bubble */}
+                  <div className="message-bubble">
+                    <div className="message-header-tag">
+                      <span className={`badge ${isUser ? 'user' : 'ruts'}`}>
+                        {isUser ? '[ OPERATOR // 127.0.0.1 ]' : `[ ruts // ${currentConversation?.model || selectedModel} ]`}
+                      </span>
                     </div>
 
-                    {/* Content Box */}
-                    <div className="message-content-container">
-                      <div className="message-sender-name">
-                        {isUser ? 'You' : (currentConversation?.model || selectedModel)}
-                      </div>
+                    {/* Attachments Preview */}
+                    {isUser && msg.attachments && msg.attachments.length > 0 && (
+                      <div className="attachments-preview-row">
+                        {msg.attachments.map((att, attIdx) => {
+                          const isImg = att.type?.startsWith('image/') || att.dataUrl?.startsWith('data:image/');
+                          const imgSrc = att.dataUrl || (att.content?.startsWith('data:image/') ? att.content : null);
 
-                      {/* Attachments Preview on User Message */}
-                      {isUser && msg.attachments && msg.attachments.length > 0 && (
-                        <div className="msg-attachments-container">
-                          {msg.attachments.map((att, attIdx) => {
-                            const isImg = att.type?.startsWith('image/') || att.dataUrl?.startsWith('data:image/');
-                            const imgSrc = att.dataUrl || (att.content?.startsWith('data:image/') ? att.content : null);
-
-                            if (isImg && imgSrc) {
-                              return (
-                                <div key={attIdx} className="msg-attachment-image-card">
-                                  <img 
-                                    src={imgSrc} 
-                                    alt={att.name} 
-                                    className="msg-attachment-img"
-                                    onClick={() => setLightboxImage(imgSrc)}
-                                    title="Click to view full size"
-                                  />
-                                  <div className="msg-attachment-img-info">
-                                    <span className="truncate max-w-[160px] font-medium">{att.name}</span>
-                                    <span>{att.size ? (att.size > 1024 * 1024 ? (att.size / (1024 * 1024)).toFixed(1) + ' MB' : (att.size / 1024).toFixed(1) + ' KB') : ''}</span>
-                                  </div>
-                                </div>
-                              );
-                            }
-
+                          if (isImg && imgSrc) {
                             return (
-                              <div key={attIdx} className="msg-attachment-badge">
-                                <FileTextIcon size={14} className="text-emerald-400" />
-                                <span className="truncate max-w-[220px] font-medium">{att.name}</span>
-                                <span className="text-[10px] opacity-75">
-                                  {att.size ? `(${att.size > 1024 * 1024 ? (att.size / (1024 * 1024)).toFixed(1) + ' MB' : (att.size / 1024).toFixed(1) + ' KB'})` : ''}
-                                </span>
+                              <div key={attIdx} className="attachment-chip" onClick={() => setLightboxImage(imgSrc)} style={{ cursor: 'pointer' }}>
+                                <span>[IMG: {att.name}]</span>
                               </div>
                             );
-                          })}
-                        </div>
-                      )}
+                          }
 
-                      <div className="message-body">
-                        {isUser ? (
-                          <div className="user-message-text">{msg.content}</div>
-                        ) : (
-                          <MarkdownRenderer content={msg.content} isStreaming={false} />
-                        )}
+                          return (
+                            <div key={attIdx} className="attachment-chip">
+                              <FileTextIcon size={12} />
+                              <span>{att.name}</span>
+                            </div>
+                          );
+                        })}
                       </div>
+                    )}
 
-                      {/* Assistant Action Bar */}
-                      {!isUser && (
-                        <div className="message-actions-bar">
-                          <button
-                            className="msg-action-btn"
-                            onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            title="Copy response"
-                            type="button"
-                          >
-                            {copiedMsgId === msg.id ? (
-                              <>
-                                <CheckIcon size={13} className="text-emerald-400" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <CopyIcon size={13} />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-
-                          {isLastAssistant && !isStreaming && (
-                            <button
-                              className="msg-action-btn"
-                              onClick={onRegenerate}
-                              title="Regenerate response"
-                              type="button"
-                            >
-                              <RefreshIcon size={13} />
-                              <span>Regenerate</span>
-                            </button>
-                          )}
-                        </div>
+                    {/* Content */}
+                    <div className="message-content">
+                      {isUser ? (
+                        <div>{msg.content}</div>
+                      ) : (
+                        <MarkdownRenderer content={msg.content} isStreaming={false} />
                       )}
                     </div>
+
+                    {/* Action Bar under Assistant Response */}
+                    {!isUser && (
+                      <div className="message-actions-bar">
+                        <button
+                          className={`action-icon-btn ${copiedMsgId === msg.id ? 'copied' : ''}`}
+                          onClick={() => handleCopyMessage(msg.id, msg.content)}
+                          title="Copy response markdown"
+                          type="button"
+                        >
+                          {copiedMsgId === msg.id ? (
+                            <>
+                              <CheckIcon size={12} />
+                              <span>[ COPIED // OK ]</span>
+                            </>
+                          ) : (
+                            <>
+                              <CopyIcon size={12} />
+                              <span>[ COPY ]</span>
+                            </>
+                          )}
+                        </button>
+
+                        {isLastAssistant && !isStreaming && (
+                          <button
+                            className="action-icon-btn"
+                            onClick={onRegenerate}
+                            title="Regenerate response from neural core"
+                            type="button"
+                          >
+                            <RefreshIcon size={12} />
+                            <span>[ REGEN ]</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               );
             })}
 
-            {/* Currently Streaming Message */}
+            {/* Live Streaming Message Bubble */}
             {isStreaming && (
-              <div className="message-row assistant-row">
-                <div className="message-wrapper">
-                  <div className="message-avatar assistant-avatar pulse">
-                    <BotIcon size={18} />
+              <div className="message-row assistant">
+                <div className="message-avatar">
+                  ruts
+                </div>
+                <div className="message-bubble">
+                  <div className="message-header-tag">
+                    <span className="badge ruts">
+                      [ ruts // DECODING STREAM... ]
+                    </span>
                   </div>
-                  <div className="message-content-container">
-                    <div className="message-sender-name">
-                      {selectedModel} <span className="streaming-badge">generating...</span>
-                    </div>
-                    <div className="message-body">
-                      <MarkdownRenderer content={currentStreamContent} isStreaming={true} />
-                    </div>
+                  <div className="message-content">
+                    <MarkdownRenderer content={currentStreamContent} isStreaming={true} />
+                    <span className="terminal-cursor" />
                   </div>
                 </div>
               </div>
@@ -444,76 +503,48 @@ export default function ChatArea({
         )}
       </div>
 
-      {/* Bottom Chat Input Bar */}
-      <footer className="chat-footer">
-        <div 
-          className={`chat-input-wrapper ${isDragging ? 'dragging' : ''}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          {/* File Attachment Chip Previews */}
+      {/* Floating Prompt Composer Dock */}
+      <footer className="composer-floating-dock">
+        <div className="composer-container">
+          {/* Quick Command Chips */}
+          <div className="quick-chips-bar">
+            <span className="text-[10px] text-muted font-mono mr-1">// CMDS:</span>
+            <button type="button" className="command-chip" onClick={() => insertQuickCommand('/code')}>/code</button>
+            <button type="button" className="command-chip" onClick={() => insertQuickCommand('/audit')}>/audit</button>
+            <button type="button" className="command-chip" onClick={() => insertQuickCommand('/brain')}>/brain</button>
+            <button type="button" className="command-chip" onClick={() => insertQuickCommand('/explain')}>/explain</button>
+            <button type="button" className="command-chip" onClick={() => insertQuickCommand('/clear')}>/clear</button>
+          </div>
+
+          {/* Attached Files Previews */}
           {attachedFiles.length > 0 && (
-            <div className="attached-files-container">
-              {attachedFiles.map((file, idx) => {
-                const isImg = file.type?.startsWith('image/') || file.content?.startsWith('data:image/');
-                return (
-                  <div key={idx} className="file-chip">
-                    {isImg ? (
-                      <div className="chip-img-wrapper">
-                        <img src={file.content} alt={file.name} className="chip-thumbnail" />
-                      </div>
-                    ) : (
-                      <div className="chip-icon-wrapper">
-                        <FileTextIcon size={16} className="text-emerald-400" />
-                      </div>
-                    )}
-                    <div className="chip-details">
-                      <span className="file-chip-name" title={file.name}>{file.name}</span>
-                      <span className="file-chip-size">
-                        {file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${(file.size / 1024).toFixed(1)} KB`}
-                      </span>
-                    </div>
-                    <button 
-                      type="button" 
-                      onClick={() => handleRemoveFile(idx)} 
-                      className="file-chip-remove" 
-                      title="Remove file"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                );
-              })}
+            <div className="attachments-preview-row">
+              {attachedFiles.map((file, idx) => (
+                <div key={idx} className="attachment-chip">
+                  <FileTextIcon size={12} />
+                  <span>{file.name}</span>
+                  <button 
+                    type="button" 
+                    onClick={() => handleRemoveFile(idx)} 
+                    className="attachment-remove"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* If user attached an image while on a text-only model, offer one-click switch to vision model */}
-          {attachedFiles.some(f => f.type?.startsWith('image/')) && 
-           !isVisionModel(selectedModel) && 
-           models.some(m => isVisionModel(m.name)) && (
-            <div className="flex items-center justify-between text-xs px-3 py-2 mb-2 bg-emerald-950/40 border border-emerald-800/60 rounded-xl text-emerald-300 w-full">
-              <span>💡 Image attached: Switch to <strong>{models.find(m => isVisionModel(m.name))?.name}</strong> (Vision) to analyze this image visually?</span>
-              <button 
-                type="button" 
-                onClick={() => onSelectModel(models.find(m => isVisionModel(m.name))?.name)}
-                className="ml-2 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer"
-              >
-                Switch to Vision
-              </button>
-            </div>
-          )}
-
-          {/* Chat Input Row (Paperclip + Full-Width Textarea + Send) */}
-          <div className="chat-input-row">
+          {/* Input Row */}
+          <div className="composer-input-row">
             <button
               type="button"
-              className="attach-file-btn"
+              className="tool-btn"
               onClick={() => fileInputRef.current?.click()}
-              title="Attach files (code, text, csv, json, pdf, images)"
+              title="Attach files (code, SQL, logs, images)"
               disabled={isStreaming}
             >
-              <PaperclipIcon size={18} />
+              <PaperclipIcon size={16} />
             </button>
             <input
               type="file"
@@ -529,37 +560,37 @@ export default function ChatArea({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={attachedFiles.length > 0 ? "Add instructions for attached files..." : `Message ${selectedModel}...`}
-              className="chat-textarea"
+              placeholder={attachedFiles.length > 0 ? "Add instructions for attached files..." : `Transmitting to ruts (${selectedModel})...`}
+              className="composer-textarea"
             />
 
-            <div className="input-action-buttons">
+            <div className="composer-tools">
               {isStreaming ? (
                 <button
-                  className="input-btn stop-btn"
+                  className="stop-action-btn"
                   onClick={onStopGeneration}
-                  title="Stop generating"
+                  title="Abort generation"
                   type="button"
                 >
                   <StopIcon size={14} />
                 </button>
               ) : (
                 <button
-                  className={`input-btn send-btn ${canSubmit ? 'active' : 'disabled'}`}
+                  className="send-action-btn"
                   onClick={handleSubmit}
                   disabled={!canSubmit}
-                  title="Send message"
+                  title="Transmit prompt to ruts"
                   type="button"
                 >
-                  <ArrowUpIcon size={18} />
+                  <ArrowUpIcon size={16} />
                 </button>
               )}
             </div>
           </div>
         </div>
 
-        <div className="chat-disclaimer">
-          ChatGPT running locally with Ollama and persistent MySQL storage.
+        <div className="composer-disclaimer">
+          ruts v2.4 • 100% Local Neural Engine • MySQL Persistent Storage • phpMyAdmin Synchronized
         </div>
       </footer>
 
