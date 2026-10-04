@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import ChatArea from './components/ChatArea.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
+import WorkspacePanel from './components/WorkspacePanel.jsx';
 
 export default function App() {
   const [conversations, setConversations] = useState([]);
@@ -13,6 +14,9 @@ export default function App() {
   const [currentStreamContent, setCurrentStreamContent] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [workspaceFullscreen, setWorkspaceFullscreen] = useState(false);
+  const [injectedContent, setInjectedContent] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [systemPrompt, setSystemPrompt] = useState(
     'You are ruts, an elite, hyper-intelligent local AI neural terminal assistant. Provide clear, precise, and highly practical explanations and code solutions.'
@@ -47,11 +51,31 @@ export default function App() {
       setSidebarOpen(false);
     }
 
-    // Keyboard shortcut: Ctrl+K / Cmd+K for new chat
+    // Master Keyboard Shortcuts
+    // Ctrl+K: New Chat
+    // Ctrl+1: Activate Chat Focus
+    // Ctrl+2: Toggle History Side Panel
+    // Ctrl+3: Toggle Workspace Canvas
+    // Ctrl+\: Toggle Workspace Fullscreen
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      const isCmdOrCtrl = e.ctrlKey || e.metaKey;
+
+      if (isCmdOrCtrl && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         handleNewChat();
+      } else if (isCmdOrCtrl && e.key === '1') {
+        e.preventDefault();
+        setWorkspaceFullscreen(false);
+        // Focus chat
+      } else if (isCmdOrCtrl && e.key === '2') {
+        e.preventDefault();
+        setSidebarOpen(prev => !prev);
+      } else if (isCmdOrCtrl && e.key === '3') {
+        e.preventDefault();
+        setWorkspaceOpen(prev => !prev);
+      } else if (isCmdOrCtrl && (e.key === '\\' || e.key === '|')) {
+        e.preventDefault();
+        setWorkspaceFullscreen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -331,10 +355,14 @@ export default function App() {
     }
   };
 
+  const handleInjectIntoChat = (text) => {
+    setInjectedContent(text);
+  };
+
   const currentConversation = conversations.find(c => c.id === activeConversationId);
 
   return (
-    <div className={`app-container ${isDarkMode ? 'dark-theme' : 'light-theme'}`}>
+    <div className={`app-container ${isDarkMode ? 'dark-theme' : 'light-theme'} ${workspaceOpen ? 'workspace-active' : ''} ${workspaceFullscreen ? 'workspace-fullscreen' : ''}`}>
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -351,21 +379,39 @@ export default function App() {
         onToggleTheme={() => setIsDarkMode(!isDarkMode)}
       />
 
-      <ChatArea
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        currentConversation={currentConversation}
-        messages={messages}
-        isStreaming={isStreaming}
-        currentStreamContent={currentStreamContent}
-        selectedModel={selectedModel}
-        models={models}
-        onSelectModel={setSelectedModel}
-        onSendMessage={handleSendMessage}
-        onStopGeneration={handleStopGeneration}
-        onRegenerate={handleRegenerate}
-        ollamaStatus={healthData?.ollama}
-      />
+      <div className={`workspace-stage ${workspaceOpen ? (workspaceFullscreen ? 'mode-fullscreen' : 'mode-split') : 'mode-chat'}`}>
+        <ChatArea
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          currentConversation={currentConversation}
+          messages={messages}
+          isStreaming={isStreaming}
+          currentStreamContent={currentStreamContent}
+          selectedModel={selectedModel}
+          models={models}
+          onSelectModel={setSelectedModel}
+          onSendMessage={handleSendMessage}
+          onStopGeneration={handleStopGeneration}
+          onRegenerate={handleRegenerate}
+          ollamaStatus={healthData?.ollama}
+          isHistoryOpen={sidebarOpen}
+          onToggleHistory={() => setSidebarOpen(!sidebarOpen)}
+          historyCount={conversations.length}
+          isWorkspaceOpen={workspaceOpen}
+          onToggleWorkspace={() => setWorkspaceOpen(!workspaceOpen)}
+          injectedContent={injectedContent}
+          onClearInjectedContent={() => setInjectedContent('')}
+        />
+
+        <WorkspacePanel
+          isOpen={workspaceOpen}
+          onClose={() => setWorkspaceOpen(false)}
+          isFullscreen={workspaceFullscreen}
+          onToggleFullscreen={() => setWorkspaceFullscreen(!workspaceFullscreen)}
+          onInjectIntoChat={handleInjectIntoChat}
+          selectedModel={selectedModel}
+        />
+      </div>
 
       <SettingsModal
         isOpen={settingsOpen}

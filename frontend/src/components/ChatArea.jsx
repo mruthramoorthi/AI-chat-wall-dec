@@ -20,6 +20,8 @@ import {
   ExternalLinkIcon
 } from './Icons.jsx';
 import MarkdownRenderer from './MarkdownRenderer.jsx';
+import LaunchersDock from './LaunchersDock.jsx';
+import MasterLauncherBar from './MasterLauncherBar.jsx';
 
 const HACKER_SUGGESTIONS = [
   {
@@ -45,6 +47,24 @@ const HACKER_SUGGESTIONS = [
     title: "AUTOMATION_SCRIPTING",
     desc: "Generate bulletproof Python / Bash shell automation routines",
     prompt: "Write a bulletproof, idempotent Bash automation script with robust error-handling, logging, and color-coded status outputs."
+  },
+  {
+    tag: "[05]",
+    title: "FULL_STACK_PROTOTYPE",
+    desc: "Generate reactive React components & FastAPI backend endpoints",
+    prompt: "Design and implement a full-stack feature with a reactive React frontend UI, seamless state management, and an asynchronous Python FastAPI backend endpoint."
+  },
+  {
+    tag: "[06]",
+    title: "SQL_DATABASE_TUNING",
+    desc: "Craft high-performance queries, indexing & schema migrations",
+    prompt: "Write optimized MySQL queries with proper indexing strategy, explain query plans, and advise schema refactorings for high-throughput transactional tables."
+  },
+  {
+    tag: "[07]",
+    title: "LLM_SYSTEM_PROMPTING",
+    desc: "Construct rigorous system prompts, guardrails & structured outputs",
+    prompt: "Craft a production-grade system prompt with strict guardrails, zero hallucination constraints, few-shot examples, and JSON schema output enforcement."
   }
 ];
 
@@ -67,7 +87,14 @@ export default function ChatArea({
   onSendMessage,
   onStopGeneration,
   onRegenerate,
-  ollamaStatus
+  ollamaStatus,
+  isHistoryOpen,
+  onToggleHistory,
+  historyCount = 0,
+  isWorkspaceOpen = false,
+  onToggleWorkspace,
+  injectedContent = '',
+  onClearInjectedContent
 }) {
   const [input, setInput] = useState('');
   const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
@@ -79,6 +106,17 @@ export default function ChatArea({
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  // Injected content from Workspace (Code or Scratchpad)
+  useEffect(() => {
+    if (injectedContent) {
+      setInput(prev => (prev ? prev + '\n\n' + injectedContent : injectedContent));
+      if (onClearInjectedContent) onClearInjectedContent();
+      setTimeout(() => {
+        textareaRef.current?.focus();
+      }, 50);
+    }
+  }, [injectedContent]);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -295,6 +333,18 @@ export default function ChatArea({
           </div>
         </div>
 
+        {/* Master Creative Launcher Bar (Chat, History Side Panel, Workspace Canvas) */}
+        <MasterLauncherBar
+          isChatActive={!isWorkspaceOpen || true}
+          onActivateChat={() => textareaRef.current?.focus()}
+          isHistoryOpen={isHistoryOpen}
+          onToggleHistory={onToggleHistory}
+          historyCount={historyCount}
+          isWorkspaceOpen={isWorkspaceOpen}
+          onToggleWorkspace={onToggleWorkspace}
+          selectedModel={selectedModel}
+        />
+
         {/* Right Info Telemetry Badges */}
         <div className="nav-telemetry">
           {/* Real-time Streaming Pulse Indicator */}
@@ -319,17 +369,8 @@ export default function ChatArea({
             <span>4ms</span>
           </div>
 
-          {/* phpMyAdmin Link */}
-          <a 
-            href="http://localhost/phpmyadmin/index.php?route=/database/structure&db=ollama_chat_db"
-            target="_blank" 
-            rel="noreferrer"
-            className="cyber-pill"
-            title="Inspect MySQL tables in phpMyAdmin"
-          >
-            <span>[ DB: phpMyAdmin ]</span>
-            <ExternalLinkIcon size={12} />
-          </a>
+          {/* System Launchers Dock (API Docs, Ollama Core, Wall-Dec Studio) */}
+          <LaunchersDock variant="header" />
         </div>
       </header>
 
@@ -351,6 +392,60 @@ export default function ChatArea({
               </p>
             </div>
 
+            {/* Creative 3 Spaces Launcher Hub (Chat, History Side Panel, Canvas Workspace) */}
+            <div className="spaces-launcher-hub">
+              <button 
+                type="button" 
+                className="space-hub-card active"
+                onClick={() => textareaRef.current?.focus()}
+              >
+                <div className="space-hub-icon chat">
+                  <BotIcon size={20} />
+                </div>
+                <div className="space-hub-info">
+                  <div className="space-hub-title">
+                    <span>[ 1 ] CHAT CONVERSATION</span>
+                    <span className="space-hub-badge green">ACTIVE</span>
+                  </div>
+                  <p className="space-hub-desc">Local Ollama neural stream with air-gapped privacy</p>
+                </div>
+              </button>
+
+              <button 
+                type="button" 
+                className={`space-hub-card ${isHistoryOpen ? 'active' : ''}`}
+                onClick={onToggleHistory}
+              >
+                <div className="space-hub-icon history">
+                  <TerminalIcon size={20} />
+                </div>
+                <div className="space-hub-info">
+                  <div className="space-hub-title">
+                    <span>[ 2 ] HISTORY SIDE PANEL</span>
+                    <span className="space-hub-badge amber">{historyCount} SESSIONS</span>
+                  </div>
+                  <p className="space-hub-desc">MySQL persistent storage, search & date archives</p>
+                </div>
+              </button>
+
+              <button 
+                type="button" 
+                className={`space-hub-card ${isWorkspaceOpen ? 'active' : ''}`}
+                onClick={onToggleWorkspace}
+              >
+                <div className="space-hub-icon workspace">
+                  <SparklesIcon size={20} />
+                </div>
+                <div className="space-hub-info">
+                  <div className="space-hub-title">
+                    <span>[ 3 ] CANVAS WORKSPACE</span>
+                    <span className="space-hub-badge cyan">{isWorkspaceOpen ? 'OPEN' : 'SPLIT/FULL'}</span>
+                  </div>
+                  <p className="space-hub-desc">Live code editor, markdown scratchpad & AI brain explorer</p>
+                </div>
+              </button>
+            </div>
+
             {/* Status Telemetry Ribbon */}
             <div className="telemetry-ribbon">
               <span>CORE: <strong className="active-tag">{selectedModel}</strong></span>
@@ -361,6 +456,9 @@ export default function ChatArea({
               <span>•</span>
               <span>ENCRYPTION: <strong className="active-tag">LOCAL_HOST</strong></span>
             </div>
+
+            {/* Welcome Screen Interactive System Launchers Dock */}
+            <LaunchersDock variant="welcome" />
 
             {/* Quick Suggestions Cards */}
             <div className="suggestions-grid">

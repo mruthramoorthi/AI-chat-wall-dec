@@ -12,7 +12,7 @@ A high-performance, privacy-focused ChatGPT-like conversational web application 
    - **Live Auto-Titling**: Automatically summarizes the first question into a crisp 3-5 word conversation title using local Ollama.
    - **Rich Markdown & Code Highlighting**: Supports markdown formatting (bold, lists, blockquotes, tables) and code blocks with language tags and 1-click **Copy Code** buttons.
    - **Model Selector Dropdown**: Automatically detects and displays locally installed Ollama models (`llama3.2:latest`, etc.).
-   - **Direct phpMyAdmin Access**: One-click launcher button to inspect and edit database tables directly in phpMyAdmin (`http://localhost/phpmyadmin`).
+   - **Ecosystem Launchers Suite**: Responsive, animated one-click launchers for **FastAPI Swagger API Docs** (`http://localhost:8088/docs`), **Ollama Neural Core** (`http://localhost:11434`), and **Wall-Dec Studio** (`http://localhost:5173`) with live port tags, silky hover transitions, and mobile drawer support.
    - **Theme Toggle**: Smooth dark and light mode toggle.
    - **Prompt Starter Suggestions**: Quick-start prompt cards on new chats.
 

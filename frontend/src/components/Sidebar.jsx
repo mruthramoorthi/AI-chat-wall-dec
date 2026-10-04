@@ -15,6 +15,7 @@ import {
   ActivityIcon,
   ZapIcon
 } from './Icons.jsx';
+import LaunchersDock from './LaunchersDock.jsx';
 
 function formatChatDateGroup(dateStr) {
   if (!dateStr) return 'ARCHIVES';
@@ -282,6 +283,9 @@ export default function Sidebar({
 
         {/* Sidebar Footer HUD */}
         <div className="sidebar-footer">
+          {/* Quick Ecosystem Launchers Dock */}
+          <LaunchersDock variant="sidebar" />
+
           {/* Cyber HUD Card */}
           <div className="ruts-hud-card">
             <div className="ruts-hud-header">

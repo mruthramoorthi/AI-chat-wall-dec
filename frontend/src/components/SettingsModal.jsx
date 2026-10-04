@@ -1,5 +1,6 @@
 import React from 'react';
-import { XIcon, DatabaseIcon, BotIcon, ExternalLinkIcon, TerminalIcon, CpuIcon, ActivityIcon, ShieldIcon } from './Icons.jsx';
+import { XIcon, DatabaseIcon, BotIcon, ExternalLinkIcon, TerminalIcon, CpuIcon, ActivityIcon, ShieldIcon, RocketIcon } from './Icons.jsx';
+import { SYSTEM_LAUNCHERS } from './LaunchersDock.jsx';
 
 export default function SettingsModal({
   isOpen,
@@ -160,7 +161,7 @@ export default function SettingsModal({
             </div>
           </div>
 
-          {/* Section 2: Database & phpMyAdmin */}
+          {/* Section 2: Local Ecosystem Launchers */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{
@@ -168,27 +169,17 @@ export default function SettingsModal({
                 fontSize: '0.75rem',
                 color: 'var(--neon-cyan)',
                 letterSpacing: '0.08em',
-                textTransform: 'uppercase'
+                textTransform: 'uppercase',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
               }}>
-                // STORAGE & DB TELEMETRY
+                <RocketIcon size={13} className="text-emerald-400" />
+                <span>// LOCAL ECOSYSTEM LAUNCHERS ({SYSTEM_LAUNCHERS.length})</span>
               </h3>
-              <a 
-                href={healthData?.mysql?.phpmyadmin_url || "http://localhost/phpmyadmin"}
-                target="_blank" 
-                rel="noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
-                  color: 'var(--neon-green)',
-                  textDecoration: 'none'
-                }}
-              >
-                <span>[ OPEN phpMyAdmin ]</span>
-                <ExternalLinkIcon size={12} />
-              </a>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--neon-green)' }}>
+                ALL ACTIVE
+              </span>
             </div>
 
             <div style={{
@@ -197,6 +188,55 @@ export default function SettingsModal({
               gap: '10px',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.72rem'
+            }}>
+              {SYSTEM_LAUNCHERS.map(launcher => {
+                const Icon = launcher.icon;
+                return (
+                  <a
+                    key={launcher.id}
+                    href={launcher.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      padding: '10px 12px',
+                      background: 'var(--bg-core)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: '6px',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                    }}
+                    className="settings-launcher-card"
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Icon size={14} className="text-emerald-400" />
+                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{launcher.name}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.65rem', color: 'var(--neon-cyan)' }}>
+                        <span>:{launcher.port}</span>
+                        <ExternalLinkIcon size={10} />
+                      </div>
+                    </div>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.66rem', lineHeight: '1.2' }}>
+                      {launcher.description}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* DB & Knowledge Stats */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '10px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              marginTop: '4px'
             }}>
               <div style={{ padding: '8px 12px', background: 'var(--bg-core)', border: '1px solid var(--border-subtle)', borderRadius: '6px' }}>
                 <span style={{ color: 'var(--text-muted)', display: 'block' }}>DATABASE NAME</span>
